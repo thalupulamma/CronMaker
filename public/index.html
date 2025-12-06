@@ -1,0 +1,1114 @@
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="jquery.mobile-1.3.1/jquery.mobile-1.3.1.css"/>
+		<script src="jquery.mobile-1.3.1/jquery.js"></script>
+		<script src="jquery.mobile-1.3.1/jqm-demos.js"></script>
+		<script src="jquery.mobile-1.3.1/jquery.mobile-1.3.1.js"></script>
+		<title>Cron Expression</title>
+	</head>
+	<style>
+		.my-footer {
+		  text-align: center;
+		}
+		
+		.centered-div {
+	      width: 75%;
+	      margin: 0 auto;
+	      padding: 20px; /* For visual demonstration */
+	      box-sizing: border-box; /* Include padding in the width calculation */
+	    }
+	    
+	    .my-div {
+		  border: 1px solid black;
+		  padding: 20px; /* Apply 20px padding on all sides */
+		}
+	</style>
+	<script>
+		$( document ).ready(function() {
+			document.getElementById('year').textContent = new Date().getFullYear();
+			$('#minutes').hide();
+			$('#cycleprop').show();
+			
+			$('#hours-am').hide();
+			$('#hours-pm').hide();
+			
+			$('#days').hide();
+			
+			$('#months').hide();
+			
+			
+			$('#radio-choice-4a').checkboxradio('disable');
+			$('#radio-choice-4b').checkboxradio('disable');
+			$('#weekdays').hide();
+			
+			
+			$('#radio-choice-0a').click(function() {
+				if($('#radio-choice-0a').is(":checked")){
+					$('#cycleprop').show();
+					$('#minutes').hide();
+				}
+				else{
+					$('#cycleprop').hide();
+					$('#minutes').hide();
+				}
+			});
+			
+			
+			$('#radio-choice-0a').click(function() {
+				if($('#radio-choice-0a').is(":checked")) {
+					$('#from-every').show();
+					$('#minutes').hide();
+				}
+			});
+			
+			$('#radio-choice-0b').click(function() {
+				if($('#radio-choice-0b').is(":checked")){
+					$('#minutes').show();
+					$('#from-every').hide();
+				}
+				else
+					$('#minutes').hide();
+			});
+			
+			
+			$('#radio-choice-1a').click(function() {
+				if($('#radio-choice-1a').is(":checked")) {
+					$('#hours-am').hide();
+					$('#hours-pm').hide();
+				}
+			});
+			
+			$('#radio-choice-1b').click(function() {
+				if($('#radio-choice-1b').is(":checked")) {
+					$('#hours-am').show();
+					$('#hours-pm').show();
+				}
+				else {
+					$('#hours-am').hide();
+					$('#hours-pm').hide();
+				}
+			});
+			
+			
+			$('#radio-choice-2a').click(function() {
+				if($('#radio-choice-2a').is(":checked"))
+					$('#days').hide();
+			});
+			
+			$('#radio-choice-2b').click(function() {
+				if($('#radio-choice-2b').is(":checked"))
+					$('#days').show();
+				else
+					$('#days').hide();
+			});
+			
+			
+			$('#radio-choice-3a').click(function() {
+				if($('#radio-choice-3a').is(":checked"))
+					$('#months').hide();
+			});
+			
+			$('#radio-choice-3b').click(function() {
+				if($('#radio-choice-3b').is(":checked"))
+					$('#months').show();
+				else
+					$('#months').hide();
+			});
+			
+			$('#checkbox-week').click(function() {
+				if($('#checkbox-week').is(":checked")) {
+			 		$('#radio-choice-4a').attr("checked",true).checkboxradio('refresh').checkboxradio('enable');
+					$('#radio-choice-4b').checkboxradio('enable');
+					$('#weekdays').hide();
+					$('#day').hide();
+					if($('#radio-choice-4b').is(":checked"))
+						$('#weekdays').show();
+				}
+				else {
+					$('#radio-choice-4a').checkboxradio('disable');
+					$('#radio-choice-4b').checkboxradio('disable');
+					$('#weekdays').hide();
+					$('#day').show();
+				}
+			});
+			
+			$('#radio-choice-4a').click(function() {
+				if($('#radio-choice-4a').is(":checked"))
+					$('#weekdays').hide();
+			});
+			
+			$('#radio-choice-4b').click(function() {
+				if($('#radio-choice-4b').is(":checked"))
+					$('#weekdays').show();
+				else
+					$('#weekdays').hide();
+			});
+		});
+		
+		function generatecronexp() {
+			var seconds = "0 ";
+			var minutes = "";
+			var hours = "";
+			var days = "";
+			var months = "";
+			var week = "";
+			
+			var minutes1 = "";
+			var hours1 = "";
+			var days1 = "";
+			var months1 = "";
+			var week1 = "";
+			
+			var cronexpression = "";
+			var cronexpressionsummary = " hi";
+			var mindes = "";
+			var hourdes = "";
+		// 	var daydes = "";
+		// 	var mondes ="";
+		// 	var weekdes = "";
+		// 	var minarray = "";
+		// 	var hourarray = "";
+		// 	var dayarray = "";
+		// 	var monarray = "";
+		// 	var weekarray = "";
+		// 	var exp="";
+			var hourarray1 = new Array();
+		    var minarray1 = new Array();
+		//     var dayarray1 = new Array();
+		//     var weekarray1 = new Array();
+		// 	var dayexp="";
+		// 	var weekexp="";
+			var monthexp="";
+			var minexp="";
+			var hourexp="";
+			var weeklist="";
+			
+			if($('#radio-choice-0a').is(":checked"))
+				minutes = $('#select-choice-from').val()+"/"+$('#select-choice-every').val();
+			
+			else {
+				var countm=0;
+				for(var i=0; i < 60; i++) {
+					if($('#m'+i).is(":checked")){
+						minutes += $('#m'+i).val()+",";
+						countm = countm+1;
+					}
+				}
+				if(countm==0){
+					error('Minutes');
+				}
+				minutes1 = minutes;
+				minutes = minutes.substring(0, minutes.length-1);
+				
+			}
+				
+			if($('#radio-choice-1a').is(":checked"))
+				hours = "*";
+			else {
+				var counth=0;
+				for(var i=0; i < 24; i++) {
+					if($('#h'+i).is(":checked")){
+						hours += $('#h'+i).val()+",";
+						counth = counth+1;
+					}
+				}
+				
+				if(counth==0){
+					return error('Hours');
+				}
+				hours1 = hours;
+				hours = hours.substring(0, hours.length-1);
+			}
+			
+			if($('#radio-choice-2a').is(":checked"))
+				days = "*";
+			else {
+				var countd=0;
+				for(var i=1; i < 32; i++) {
+					if($('#d'+i).is(":checked")){
+						days += $('#d'+i).val()+",";
+						countd = countd+1;
+					}
+				}
+				
+				if(countd==0){
+					return error('Days');
+				}
+				days1 = days;
+				days = days.substring(0, days.length-1);
+			}
+				
+			if($('#radio-choice-3a').is(":checked"))
+				months = "*";
+			else {
+				var countmo=0;
+				for(var i=1; i < 24; i++) {
+					if($('#mo'+i).is(":checked")){
+						months += $('#mo'+i).val()+",";
+						countmo = countmo+1;
+					}
+				}
+				
+				if(countmo==0){
+					error('Months');
+				}
+				months1 = months;
+				months = months.substring(0, months.length-1);
+			}
+			
+			if($('#checkbox-week').is(":checked")) {
+				days = "?";
+				if($('#radio-choice-4a').is(":checked"))
+					week = "*";
+				else {
+					var countw=0;
+					for(var i=1; i < 8; i++) {
+						if($('#w'+i).is(":checked")){
+							week += $('#w'+i).val()+",";
+							countw = countw+1;
+						}
+					}
+					if(countw==0){
+						return error('WeekDay');
+					}
+					week1 = week;
+					week = week.substring(0, week.length-1);
+				}
+			}
+			else
+				week = "?";
+			
+			
+			
+			if(seconds.length!=0&&minutes.length!=0&&hours.length!=0&&days.length!=0&&months.length!=0&week.length!=0){
+				cronexpression = seconds+" "+minutes+" "+hours+" "+days+" "+months+" "+week;
+			}
+			
+		// 	alert(cronexpression);
+			
+			if(seconds.length!=0&&minutes.length!=0&&hours.length!=0&&days.length!=0&&months.length!=0&week.length!=0){
+				mindes = minutes;
+				hourdes = hours;
+				daydes = days;
+				mondes = months;
+				weekdes = week;
+				
+				if(minutes.indexOf("/") !== -1){
+					 minarray = minutes.split('/');
+					if(minutes.indexOf("00") !== -1){
+						mindes = "every "+ minarray[1]+" minutes of hour";
+						minexp = mindes;
+					}
+					else{
+						mindes = "starts at "+minarray[0]+"  minutes past, for every "+minarray[1]+" minutes";
+						minexp = mindes;
+					}
+					
+				}
+				
+				if(minutes1.indexOf(",") !== -1){
+						minarray = minutes.split(',');
+						mindes="starts at ";
+						for(var i=0;i < minarray.length;i++){
+							mindes = mindes+minarray[i]+"minutes past of hour for every hour, ";
+						}
+						mindes = mindes.substring(0, mindes.length-1);
+						minexp = mindes;
+				}
+				if(hours1.indexOf(",") !== -1){
+					hourarray1 =hours.split(",");
+			    	minarray1 = minutes.split(",");
+					hourdes ="Starts at ";
+					for(var i=0;i<hourarray1.length;i++){
+						for(var j=0;j<minarray1.length;j++){
+							hourdes = hourdes.concat(" "+hourarray1[i]+":"+minarray1[j]+", ");
+					  	}
+					}
+					hourdes = hourdes.substring(0, hourdes.length-2);
+					hourexp = hourdes;
+					
+				}
+		
+				if(months1.indexOf(",") !== -1){
+					monarray =  months.split(',');
+					mondes = months.length;
+					if(months.indexOf("1") !== -1){
+						months = months.replace('1','Jan');
+						}
+					 if(months.indexOf("2") !== -1){
+						 months = months.replace('2',' Feb');
+						}
+					 if(months.indexOf("3") !== -1){
+						 months = months.replace('3',' Mar');
+					 }
+					 if(months.indexOf("4") !== -1){
+						 months = months.replace('4',' Apr');
+					 }
+					 if(months.indexOf("5") !== -1){
+						 months = months.replace('5',' May');
+					 }
+					 if(months.indexOf("6") !== -1){
+						 months = months.replace('6',' Jun');
+					 }
+					 if(months.indexOf("7") !== -1){
+						 months = months.replace('7',' Jul');
+					 }
+					 if(months.indexOf("8") !== -1){
+						 months = months.replace('8',' Aug');
+					 }
+					 if(months.indexOf("9") !== -1){
+						 months = months.replace('9',' Sep');
+					 }
+					 if(months.indexOf("10") !== -1){
+						 months = months.replace('10',' Oct');
+					 }
+					 if(months.indexOf("11") !== -1){
+						 months = months.replace('11',' Nov');
+					 }
+					 if(months.indexOf("12") !== -1){
+						 months = months.replace('12',' Dec');
+					 }
+					 if(months.indexOf("Jan0") !== -1){
+						 months = months.replace('Jan0',' Oct');
+					 }
+					 if(months.indexOf("Feb0") !== -1){
+						 months = months.replace('Feb0',' Nov');
+					 }
+					 if(months.indexOf("1 Feb") !== -1){
+						 months = months.replace('1 Feb',' Dec');
+					 }
+					 if(months.indexOf("Jan1") !== -1){
+						 months = months.replace('Jan1',' Nov');
+					 }
+					 if(months.indexOf("Jan2") !== -1){
+						 months = months.replace('Jan2',' Dec');
+					 }
+					 if(months.indexOf("JanFeb") !== -1){
+						 months = months.replace('JanFeb',' Dec');
+					 }
+					 
+					 monthexp = months;
+				}
+				if(week1.indexOf(",") !== -1){
+					if(week.indexOf("1") !== -1){
+						week = week.replace('1','Sunday');
+						}
+					 if(week.indexOf("2") !== -1){
+						week = week.replace('2',' Monday');
+						}
+					 if(week.indexOf("3") !== -1){
+						 week = week.replace('3',' Tuesday');
+					 }
+					 if(week.indexOf("4") !== -1){
+						 week = week.replace('4',' Wednesday');
+					 }
+					 if(week.indexOf("5") !== -1){
+						 week = week.replace('5',' Thursday');
+					 }
+					 if(week.indexOf("6") !== -1){
+						 week = week.replace('6',' Friday');
+					 }
+					 if(week.indexOf("7") !== -1){
+						 week = week.replace('7',' Saturday');
+					 }
+					 
+					 weeklist = week;
+				}
+				
+			}
+			
+			
+			if(hours.indexOf("*") !== -1&&days.indexOf("*") !== -1&&months.indexOf("*") !== -1&&week.indexOf("?") !== -1){
+				if(mindes.indexOf("for every hour") !== -1)
+					cronexpressionsummary = mindes +" of all days";
+				else
+					cronexpressionsummary = mindes + " of Every Hour of all days";
+		// 		alert('49,50');
+			}//49,50
+		 	
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("*") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = hourexp.concat(" Everyday");
+		// 		alert('52');
+			}//52
+			
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week1.indexOf(",") !== -1){
+				cronexpressionsummary = hourexp.concat(" on Weekdays ").concat(weeklist);
+		// 		alert('36');
+			}//36
+		    
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = hourexp.concat(" on all Weekdays");
+		// 		alert('12');
+			}// 12
+			
+		    if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = minexp+", everyday";
+		// 		alert('10');
+			}// 10
+			
+			if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = minexp+" of Months "+monthexp;
+		// 		alert('22');
+			}//22
+		    
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days1.indexOf(",") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = hourexp.concat(" on "+days+" day/days of Every Month");
+		// 		alert('56');
+			}//56
+		    
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days1.indexOf(",") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = hourexp.concat(" on "+days+" day/days of Months ").concat(monthexp);
+		// 		alert('68');
+			}//68
+		    
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("*") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = hourexp.concat(" on  all days of the Months ").concat(monthexp);
+		// 		alert('64');
+			}//64
+		    
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = hourexp.concat(" on  all Weekdays of Months ").concat(monthexp);
+		// 		alert('24');
+			}//24
+			
+		    if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week1.indexOf(",") !== -1){
+				cronexpressionsummary = minexp.concat(" on  Weekdays").concat(weeklist);
+		// 		alert('34');
+			}//34
+			
+		    if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week1.indexOf(",") !== -1){
+				cronexpressionsummary = minexp.concat(" on  Weekdays ").concat(weeklist).concat(" of months ").concat(monthexp);
+		// 		alert('46');
+			}//46
+			
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week1.indexOf(",") !== -1){
+				cronexpressionsummary = hourexp.concat(" on  Weekdays ").concat(weeklist).concat(" of months ").concat(monthexp);
+		// 		alert('48');
+			}//48
+			
+		    if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days1.indexOf(",") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = minexp.concat(" on day/days  ").concat(days).concat(" of every month ");
+		// 		alert('54');
+			}//54
+			
+		    if(minutes1.indexOf(",") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("*") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = minexp.concat(" of everyday").concat(" of  months ").concat(monthexp);
+		// 		alert('62');
+			}//62
+			
+		    if(minutes1.indexOf(",") !== -1 && hours1.indexOf(",") !== -1 && days1.indexOf(",") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+				cronexpressionsummary = hourexp.concat(" on day/days  ").concat(days).concat(" of  months ").concat(monthexp);
+		// 		alert('66');
+			}//66
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = minexp.concat(" of all Weekdays");
+		// 		alert('9');
+			}//9
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = minexp.concat(" of hours ").concat(hours).concat(" of all Weekdays");
+		// 		alert('11');
+			}//11
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("*") !== -1){
+				cronexpressionsummary = minexp.concat(" of every hour ").concat(" for all Weekdays").concat(" of months ").concat(monthexp);
+		// 		alert('21');
+			}//21
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("*") !== -1){
+		//     	alert('23');
+		    	cronexpressionsummary = minexp.concat(", of hours ").concat(hours).concat(" of all Weekdays").concat(" of months ").concat(monthexp);
+			}//23
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week1.indexOf(",") !== -1){
+		//     	alert('33');
+		    	cronexpressionsummary = minexp.concat(", of every hour of  Weekdays ").concat(weeklist);
+			}//33
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months.indexOf("*") !== -1 && week1.indexOf(",") !== -1){
+		//     	alert('35');
+		    	cronexpressionsummary = minexp.concat(" of  hours ").concat(hours).concat(" on  Weekdays ").concat(weeklist);
+			}//35
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week1.indexOf(",") !== -1){
+		//     	alert('45');
+		    	cronexpressionsummary = minexp.concat(" of  all hours ").concat(" on  Weekdays ").concat(weeklist).concat(" of Months ").concat(monthexp);
+			}//45
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("?") !== -1&&months1.indexOf(",") !== -1 && week1.indexOf(",") !== -1){
+		//     	alert('47');
+		    	cronexpressionsummary = minexp.concat(" of ").concat(hours +" hours ").concat(" on  Weekdays ").concat(weeklist).concat(" of Months ").concat(monthexp);
+			}//47
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("*") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('51');
+		    	cronexpressionsummary = minexp.concat(" of hours ").concat(hours).concat(" of all days  ");
+			}//51
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days1.indexOf(",") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('53');
+		    	cronexpressionsummary = minexp.concat(" of every hour ").concat(" on day/days ").concat(days).concat(" of every month ");
+			}//53
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days1.indexOf(",") !== -1&&months.indexOf("*") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('55');
+		    	cronexpressionsummary = minexp.concat(" of ").concat(hours +" hours ").concat(" on day/days ").concat(days).concat(" of every month ");
+			}//55
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days.indexOf("*") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('61');
+		    	cronexpressionsummary = minexp.concat(" of ").concat("all hours ").concat(" on all days ").concat(" of Months ").concat(monthexp);
+			}//61
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days.indexOf("*") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('63');
+		    	cronexpressionsummary = minexp.concat(" of ").concat(hours +" hours ").concat(" on all days ").concat(" of Months ").concat(monthexp);
+			}//63
+			
+		    if(minutes.indexOf("/") !== -1 && hours.indexOf("*") !== -1 && days1.indexOf(",") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('65');
+		    	cronexpressionsummary = minexp.concat(" of ").concat("all hours ").concat(" on day/days ").concat(days).concat(" of Months ").concat(monthexp);
+			}//65
+			
+		    if(minutes.indexOf("/") !== -1 && hours1.indexOf(",") !== -1 && days1.indexOf(",") !== -1&&months1.indexOf(",") !== -1 && week.indexOf("?") !== -1){
+		//     	alert('67');
+		    	cronexpressionsummary = minexp.concat(" of ").concat(hours +" hours ").concat(" on day/days ").concat(days).concat(" of Months ").concat(monthexp);
+			}//67
+			
+		
+			$('#cronexp').val(cronexpression);
+			$('#cronexpsummary').val(cronexpressionsummary);
+		}
+		
+		function error(String){
+			alert(String+'  are not selected. Please select atleast one value');
+			return false;
+		}
+		</script>
+		
+			<h1 class="centered-div">Cron Expression Maker</h1>
+			<div class="centered-div">
+			<div style="background-color:#b0c4de;" class="my-div">
+			<br>
+			<h3>Monthly</h3>
+		   	<fieldset data-role="controlgroup" data-type="horizontal">
+			    <label for="radio-choice-3a">Every Month</label>
+			    <input name="radio-choice-3" id="radio-choice-3a" type="radio" data-mini="true" checked="checked">
+			    
+			    <label for="radio-choice-3b">Select Months</label>
+			    <input name="radio-choice-3" id="radio-choice-3b" type="radio" data-mini="true">
+		    </fieldset>
+		    
+		    <fieldset data-role="controlgroup" data-type="horizontal" data-corners="false" id="months">
+		    	<input name="mo1" id="mo1" type="checkbox" value="1">
+				<label for="mo1">1</label>
+				<input name="mo2" id="mo2" type="checkbox" value="2">
+				<label for="mo2">2</label>
+				<input name="mo3" id="mo3" type="checkbox" value="3">
+				<label for="mo3">3</label>
+				<input name="mo4" id="mo4" type="checkbox" value="4">
+				<label for="mo4">4</label>
+				<input name="mo5" id="mo5" type="checkbox" value="5">
+				<label for="mo5">5</label>
+				<input name="mo6" id="mo6" type="checkbox" value="6">
+				<label for="mo6">6</label>
+				<input name="mo7" id="mo7" type="checkbox" value="7">
+				<label for="mo7">7</label>
+				<input name="mo8" id="mo8" type="checkbox" value="8">
+				<label for="mo8">8</label>
+				<input name="mo9" id="mo9" type="checkbox" value="9">
+				<label for="mo9">9</label>
+				<input name="mo10" id="mo10" type="checkbox" value="10">
+				<label for="mo10">10</label>
+				<input name="mo11" id="mo11" type="checkbox" value="11">
+				<label for="mo11">11</label>
+				<input name="mo12" id="mo12" type="checkbox" value="12">
+				<label for="mo12">12</label>
+		    </fieldset>
+		    <br>
+		    </div>
+		    
+		    <br>
+		    <div style="background-color:#FFB280;" class="my-div">
+		    <br>
+		    <h3>Weekly/Daily</h3>
+			<fieldset data-role="controlgroup" data-type="horizontal">
+				<input type="checkbox" name="checkbox-week" id="checkbox-week" class="custom" data-mini="true"/>
+				<label for="checkbox-week">Weekly</label>
+			</fieldset>
+			<div id="weekly">
+			    <fieldset data-role="controlgroup" data-type="horizontal" id="weekoptions">
+				    <label for="radio-choice-4a">Whole Week</label>
+				    <input name="radio-choice-4" id="radio-choice-4a" type="radio" data-mini="true">
+				   
+				    <label for="radio-choice-4b">Select Weekdays</label>
+				    <input name="radio-choice-4" id="radio-choice-4b" type="radio" data-mini="true">
+			  	</fieldset>
+			    
+			    <fieldset data-role="controlgroup" data-type="horizontal" data-inline="true" data-mini="true" id="weekdays">
+			    	<input name="w1" id="w1" type="checkbox" value="1">
+					<label for="w1">Sunday</label>
+					<input name="w2" id="w2" type="checkbox" value="2">
+					<label for="w2">Monday</label>
+					<input name="w3" id="w3" type="checkbox" value="3">
+					<label for="w3">Tuesday</label>
+					<input name="w4" id="w4" type="checkbox" value="4">
+					<label for="w4">Wednesday</label>
+					<input name="w5" id="w5" type="checkbox" value="5">
+					<label for="w5">Thursday</label>
+					<input name="w6" id="w6" type="checkbox" value="6">
+					<label for="w6">Friday</label>
+					<input name="w7" id="w7" type="checkbox" value="7">
+					<label for="w7">Saturday</label>
+			    </fieldset>
+		    </div>
+		    
+		    
+			    
+		<!-- 	<fieldset data-role="controlgroup" data-type="horizontal"> -->
+		<!-- 		<input type="checkbox" name="checkbox-daily" id="checkbox-daily" class="custom" data-mini="true"/> -->
+		<!-- 		<label for="checkbox-daily">Daily</label> -->
+		<!-- 	</fieldset> -->
+		    <div id="day">
+		    	<h3>Daily</h3>
+			   	<fieldset data-role="controlgroup" data-type="horizontal" id="dayoptions">
+				    <label for="radio-choice-2a">Every Day</label>
+				    <input name="radio-choice-2" id="radio-choice-2a" type="radio" data-mini="true" checked="checked">
+				    
+				    <label for="radio-choice-2b">Select Dates</label>
+				    <input name="radio-choice-2" id="radio-choice-2b" type="radio" data-mini="true">
+		    	</fieldset>
+			    <fieldset data-role="controlgroup" data-type="horizontal" data-corners="false" id="days">
+			    	<input name="d1" id="d1" type="checkbox" value="1">
+					<label for="d1">01</label>
+					<input name="d2" id="d2" type="checkbox" value="2">
+					<label for="d2">02</label>
+					<input name="d3" id="d3" type="checkbox" value="3">
+					<label for="d3">03</label>
+					<input name="d4" id="d4" type="checkbox" value="4">
+					<label for="d4">04</label>
+					<input name="d5" id="d5" type="checkbox" value="5">
+					<label for="d5">05</label>
+					<input name="d6" id="d6" type="checkbox" value="6">
+					<label for="d6">06</label>
+					<input name="d7" id="d7" type="checkbox" value="7">
+					<label for="d7">07</label>
+					<input name="d8" id="d8" type="checkbox" value="8">
+					<label for="d8">08</label>
+					<input name="d9" id="d9" type="checkbox" value="9">
+					<label for="d9">09</label>
+					<input name="d10" id="d10" type="checkbox" value="10">
+					<label for="d10">10</label>
+					<input name="d11" id="d11" type="checkbox" value="11">
+					<label for="d11">11</label>
+					<input name="d12" id="d12" type="checkbox" value="12">
+					<label for="d12">12</label>
+					<input name="d13" id="d13" type="checkbox" value="13">
+					<label for="d13">13</label>
+					<input name="d14" id="d14" type="checkbox" value="14">
+					<label for="d14">14</label>
+					<input name="d15" id="d15" type="checkbox" value="15">
+					<label for="d15">15</label>
+					<input name="d16" id="d16" type="checkbox" value="16">
+					<label for="d16">16</label>
+					<input name="d17" id="d17" type="checkbox" value="17">
+					<label for="d17">17</label>
+					<input name="d18" id="d18" type="checkbox" value="18">
+					<label for="d18">18</label>
+					<input name="d19" id="d19" type="checkbox" value="19">
+					<label for="d19">19</label>
+					<input name="d20" id="d20" type="checkbox" value="20">
+					<label for="d20">20</label>
+					<input name="d21" id="d21" type="checkbox" value="21">
+					<label for="d21">21</label>
+					<input name="d22" id="d22" type="checkbox" value="22">
+					<label for="d22">22</label>
+					<input name="d23" id="d23" type="checkbox" value="23">
+					<label for="d23">23</label>
+					<input name="d24" id="d24" type="checkbox" value="24">
+					<label for="d24">24</label>
+					<input name="d25" id="d25" type="checkbox" value="25">
+					<label for="d25">25</label>
+					<input name="d26" id="d26" type="checkbox" value="26">
+					<label for="d26">26</label>
+					<input name="d27" id="d27" type="checkbox" value="27">
+					<label for="d27">27</label>
+					<input name="d28" id="d28" type="checkbox" value="28">
+					<label for="d28">28</label>
+					<input name="d29" id="d29" type="checkbox" value="29">
+					<label for="d29">29</label>
+					<input name="d30" id="d30" type="checkbox" value="30">
+					<label for="d30">30</label>
+					<input name="d31" id="d31" type="checkbox" value="31">
+					<label for="d31">31</label>
+			    </fieldset>
+		    </div>
+		    <br>
+		    </div>
+		    <br>
+		    <div style="background-color:#D6FFD6;" class="my-div">
+		    <br>
+		    <h3>Hour</h3>
+		    <fieldset data-role="controlgroup" data-type="horizontal">
+			    <label for="radio-choice-1a">Every Hour</label>
+			    <input name="radio-choice-1" id="radio-choice-1a" type="radio" checked="checked" data-mini="true">
+			    
+			    <label for="radio-choice-1b">Select Hours</label>
+			    <input name="radio-choice-1" id="radio-choice-1b" type="radio"  data-mini="true">
+		    </fieldset>
+		    <fieldset data-role="controlgroup" data-type="horizontal" data-corners="false" id="hours-am">
+		    	<legend>AM:</legend>
+		    	<input name="h0" id="h0" type="checkbox" value="00">
+				<label for="h0">00</label>
+				<input name="h1" id="h1" type="checkbox" value="01">
+				<label for="h1">01</label>
+				<input name="h2" id="h2" type="checkbox" value="02">
+				<label for="h2">02</label>
+				<input name="h3" id="h3" type="checkbox" value="03">
+				<label for="h3">03</label>
+				<input name="h4" id="h4" type="checkbox" value="04">
+				<label for="h4">04</label>
+				<input name="h5" id="h5" type="checkbox" value="05">
+				<label for="h5">05</label>
+				<input name="h6" id="h6" type="checkbox" value="06">
+				<label for="h6">06</label>
+				<input name="h7" id="h7" type="checkbox" value="07">
+				<label for="h7">07</label>
+				<input name="h8" id="h8" type="checkbox" value="08">
+				<label for="h8">08</label>
+				<input name="h9" id="h9" type="checkbox" value="09">
+				<label for="h9">09</label>
+				<input name="h10" id="h10" type="checkbox" value="10">
+				<label for="h10">10</label>
+				<input name="h11" id="h11" type="checkbox" value="11">
+				<label for="h11">11</label>
+		    </fieldset>
+		    <fieldset data-role="controlgroup" data-type="horizontal" data-corners="false" id="hours-pm">
+		    	<legend>PM:</legend>
+		    	<input name="h12" id="h12" type="checkbox" value="12">
+				<label for="h12">12</label>
+				<input name="h13" id="h13" type="checkbox" value="13">
+				<label for="h13">13</label>
+				<input name="h14" id="h14" type="checkbox" value="14">
+				<label for="h14">14</label>
+				<input name="h15" id="h15" type="checkbox" value="15">
+				<label for="h15">15</label>
+				<input name="h16" id="h16" type="checkbox" value="16">
+				<label for="h16">16</label>
+				<input name="h17" id="h17" type="checkbox" value="17">
+				<label for="h17">17</label>
+				<input name="h18" id="h18" type="checkbox" value="18">
+				<label for="h18">18</label>
+				<input name="h19" id="h19" type="checkbox" value="19">
+				<label for="h19">19</label>
+				<input name="h20" id="h20" type="checkbox" value="20">
+				<label for="h20">20</label>
+				<input name="h21" id="h21" type="checkbox" value="21">
+				<label for="h21">21</label>
+				<input name="h22" id="h22" type="checkbox" value="22">
+				<label for="h22">22</label>
+				<input name="h23" id="h23" type="checkbox" value="23">
+				<label for="h23">23</label>
+		   	</fieldset>
+		   	<br>
+		   	</div>
+		   	
+		   	<br>
+		   	<div style="background-color:#B2FFFF;" class="my-div">
+		   	<br>
+			<h3>Minute</h3>
+			<fieldset data-role="controlgroup" data-type="horizontal">
+			    <label for="radio-choice-0a">Cycle (Run this for every few minutes)</label>
+			    <input name="radio-choice-0" id="radio-choice-0a" type="radio" data-inline="true" data-mini="true" checked="checked">
+		    </fieldset>
+		    <div data-role="content" id="from-every">
+		        <div class="ui-grid-g" id="cycleprop">
+		        	<div class="ui-block-a" align="right">
+						<a href="#" data-role="button" data-inline="true" data-mini="true">From :</a>
+		            </div>
+		            <div class="ui-block-b">
+		            	<div data-role="fieldcontain">
+						    <fieldset data-role="controlgroup">
+						        <select name="select-choice-from" id="select-choice-from">
+						            <option value="00">0 min</option>
+						            <option value="01">1 min</option>
+									<option value="02">2 min</option>
+									<option value="03">3 min</option>
+									<option value="04">4 min</option>
+									<option value="05">5 min</option>
+									<option value="06">6 min</option>
+									<option value="07">7 min</option>
+									<option value="08">8 min</option>
+									<option value="09">9 min</option>
+									<option value="10">10 min</option>
+									<option value="11">11 min</option>
+									<option value="12">12 min</option>
+									<option value="13">13 min</option>
+									<option value="14">14 min</option>
+									<option value="15">15 min</option>
+									<option value="16">16 min</option>
+									<option value="17">17 min</option>
+									<option value="18">18 min</option>
+									<option value="19">19 min</option>
+									<option value="20">20 min</option>
+									<option value="21">21 min</option>
+									<option value="22">22 min</option>
+									<option value="23">23 min</option>
+									<option value="24">24 min</option>
+									<option value="25">25 min</option>
+									<option value="26">26 min</option>
+									<option value="27">27 min</option>
+									<option value="28">28 min</option>
+									<option value="29">29 min</option>
+									<option value="30">30 min</option>
+									<option value="31">31 min</option>
+									<option value="32">32 min</option>
+									<option value="33">33 min</option>
+									<option value="34">34 min</option>
+									<option value="35">35 min</option>
+									<option value="36">36 min</option>
+									<option value="37">37 min</option>
+									<option value="38">38 min</option>
+									<option value="39">39 min</option>
+									<option value="40">40 min</option>
+									<option value="41">41 min</option>
+									<option value="42">42 min</option>
+									<option value="43">43 min</option>
+									<option value="44">44 min</option>
+									<option value="45">45 min</option>
+									<option value="46">46 min</option>
+									<option value="47">47 min</option>
+									<option value="48">48 min</option>
+									<option value="49">49 min</option>
+									<option value="50">50 min</option>	
+									<option value="51">51 min</option>
+									<option value="52">52 min</option>
+									<option value="53">53 min</option>
+									<option value="54">54 min</option>
+									<option value="55">55 min</option>
+									<option value="56">56 min</option>
+									<option value="57">57 min</option>
+									<option value="58">58 min</option>
+									<option value="59">59 min</option>
+						        </select>
+						    </fieldset>
+						</div>
+		            </div>
+		            <div class="ui-block-c" align="center">
+						<a href="#" data-role="button" data-inline="true" data-mini="true" data-align="justify">Minute Start,Every</a>
+		            </div>
+		            <div class="ui-block-d">
+		            	<div data-role="fieldcontain">
+						    <fieldset data-role="controlgroup" >
+		<!-- 				        <legend>Minute Start,Every</legend> -->
+						        <select name="select-choice-every" id="select-choice-every" >
+						            <option value="01">1 min</option>
+									<option value="02">2 min</option>
+									<option value="03">3 min</option>
+									<option value="04">4 min</option>
+									<option value="05">5 min</option>
+									<option value="06">6 min</option>
+									<option value="07">7 min</option>
+									<option value="08">8 min</option>
+									<option value="09">9 min</option>
+									<option value="10">10 min</option>
+									<option value="11">11 min</option>
+									<option value="12">12 min</option>
+									<option value="13">13 min</option>
+									<option value="14">14 min</option>
+									<option value="15">15 min</option>
+									<option value="16">16 min</option>
+									<option value="17">17 min</option>
+									<option value="18">18 min</option>
+									<option value="19">19 min</option>
+									<option value="20">20 min</option>
+									<option value="21">21 min</option>
+									<option value="22">22 min</option>
+									<option value="23">23 min</option>
+									<option value="24">24 min</option>
+									<option value="25">25 min</option>
+									<option value="26">26 min</option>
+									<option value="27">27 min</option>
+									<option value="28">28 min</option>
+									<option value="29">29 min</option>
+									<option value="30">30 min</option>
+									<option value="31">31 min</option>
+									<option value="32">32 min</option>
+									<option value="33">33 min</option>
+									<option value="34">34 min</option>
+									<option value="35">35 min</option>
+									<option value="36">36 min</option>
+									<option value="37">37 min</option>
+									<option value="38">38 min</option>
+									<option value="39">39 min</option>
+									<option value="40">40 min</option>
+									<option value="41">41 min</option>
+									<option value="42">42 min</option>
+									<option value="43">43 min</option>
+									<option value="44">44 min</option>
+									<option value="45">45 min</option>
+									<option value="46">46 min</option>
+									<option value="47">47 min</option>
+									<option value="48">48 min</option>
+									<option value="49">49 min</option>
+									<option value="50">50 min</option>	
+						        </select>
+						    </fieldset>
+						</div>
+		            </div>
+		<!--             <div class="ui-block-e"> -->
+		<!--             </div> -->
+		        </div>
+		    </div>
+		
+		    <br>
+		    <fieldset data-role="controlgroup" data-type="horizontal">
+			    <label for="radio-choice-0b">Select Minutes</label>
+			    <input name="radio-choice-0" id="radio-choice-0b" type="radio" data-inline="true" data-mini="true">
+		    </fieldset>
+		    
+		    <fieldset  data-role="controlgroup" data-type="horizontal" data-corners="false" id="minutes">
+		        <input name="m0" id="m0" type="checkbox" value="00">
+				<label for="m0">00</label>
+				<input name="m1" id="m1" type="checkbox" value="01">
+				<label for="m1">01</label>
+				<input name="m2" id="m2" type="checkbox" value="02">
+				<label for="m2">02</label>
+				<input name="m3" id="m3" type="checkbox" value="03">
+				<label for="m3">03</label>
+				<input name="m4" id="m4" type="checkbox" value="04">
+				<label for="m4">04</label>
+				<input name="m5" id="m5" type="checkbox" value="05">
+				<label for="m5">05</label>
+				<input name="m6" id="m6" type="checkbox" value="06">
+				<label for="m6">06</label>
+				<input name="m7" id="m7" type="checkbox" value="07">
+				<label for="m7">07</label>
+				<input name="m8" id="m8" type="checkbox" value="08">
+				<label for="m8">08</label>
+				<input name="m9" id="m9" type="checkbox" value="09">
+				<label for="m9">09</label>
+				<input name="m10" id="m10" type="checkbox" value="10">
+				<label for="m10">10</label>
+				<input name="m11" id="m11" type="checkbox" value="11">
+				<label for="m11">11</label>
+				<input name="m12" id="m12" type="checkbox" value="12">
+				<label for="m12">12</label>
+				<input name="m13" id="m13" type="checkbox" value="13">
+				<label for="m13">13</label>
+				<input name="m14" id="m14" type="checkbox" value="14">
+				<label for="m14">14</label>
+				<input name="m15" id="m15" type="checkbox" value="15">
+				<label for="m15">15</label>
+				<input name="m16" id="m16" type="checkbox" value="16">
+				<label for="m16">16</label>
+				<input name="m17" id="m17" type="checkbox" value="17">
+				<label for="m17">17</label>
+				<input name="m18" id="m18" type="checkbox" value="18">
+				<label for="m18">18</label>
+				<input name="m19" id="m19" type="checkbox" value="19">
+				<label for="m19">19</label>
+				<input name="m20" id="m20" type="checkbox" value="20">
+				<label for="m20">20</label>
+				<input name="m21" id="m21" type="checkbox" value="21">
+				<label for="m21">21</label>
+				<input name="m22" id="m22" type="checkbox" value="22">
+				<label for="m22">22</label>
+				<input name="m23" id="m23" type="checkbox" value="23">
+				<label for="m23">23</label>
+				<input name="m24" id="m24" type="checkbox" value="24">
+				<label for="m24">24</label>
+				<input name="m25" id="m25" type="checkbox" value="25">
+				<label for="m25">25</label>
+				<input name="m26" id="m26" type="checkbox" value="26">
+				<label for="m26">26</label>
+				<input name="m27" id="m27" type="checkbox" value="27">
+				<label for="m27">27</label>
+				<input name="m28" id="m28" type="checkbox" value="28">
+				<label for="m28">28</label>
+				<input name="m29" id="m29" type="checkbox" value="29">
+				<label for="m29">29</label>
+				<input name="m30" id="m30" type="checkbox" value="30">
+				<label for="m30">30</label>
+				<input name="m31" id="m31" type="checkbox" value="31">
+				<label for="m31">31</label>
+				<input name="m32" id="m32" type="checkbox" value="32">
+				<label for="m32">32</label>
+				<input name="m33" id="m33" type="checkbox" value="33">
+				<label for="m33">33</label>
+				<input name="m34" id="m34" type="checkbox" value="34">
+				<label for="m34">34</label>
+				<input name="m35" id="m35" type="checkbox" value="35">
+				<label for="m35">35</label>
+				<input name="m36" id="m36" type="checkbox" value="36">
+				<label for="m36">36</label>
+				<input name="m37" id="m37" type="checkbox" value="37">
+				<label for="m37">37</label>
+				<input name="m38" id="m38" type="checkbox" value="38">
+				<label for="m38">38</label>
+				<input name="m39" id="m39" type="checkbox" value="39">
+				<label for="m39">39</label>
+				<input name="m40" id="m40" type="checkbox" value="40">
+				<label for="m40">40</label>
+				<input name="m41" id="m41" type="checkbox" value="41">
+				<label for="m41">41</label>
+				<input name="m42" id="m42" type="checkbox" value="42">
+				<label for="m42">42</label>
+				<input name="m43" id="m43" type="checkbox" value="43">
+				<label for="m43">43</label>
+				<input name="m44" id="m44" type="checkbox" value="44">
+				<label for="m44">44</label>
+				<input name="m45" id="m45" type="checkbox" value="45">
+				<label for="m45">45</label>
+				<input name="m46" id="m46" type="checkbox" value="46">
+				<label for="m46">46</label>
+				<input name="m47" id="m47" type="checkbox" value="47">
+				<label for="m47">47</label>
+				<input name="m48" id="m48" type="checkbox" value="48">
+				<label for="m48">48</label>
+				<input name="m49" id="m49" type="checkbox" value="49">
+				<label for="m49">49</label>
+				<input name="m50" id="m50" type="checkbox" value="50">
+				<label for="m50">50</label>
+				<input name="m51" id="m51" type="checkbox" value="51">
+				<label for="m51">51</label>
+				<input name="m52" id="m52" type="checkbox" value="52">
+				<label for="m52">52</label>
+				<input name="m53" id="m53" type="checkbox" value="53">
+				<label for="m53">53</label>
+				<input name="m54" id="m54" type="checkbox" value="54">
+				<label for="m54">54</label>
+				<input name="m55" id="m55" type="checkbox" value="55">
+				<label for="m55">55</label>
+				<input name="m56" id="m56" type="checkbox" value="56">
+				<label for="m56">56</label>
+				<input name="m57" id="m57" type="checkbox" value="57">
+				<label for="m57">57</label>
+				<input name="m58" id="m58" type="checkbox" value="58">
+				<label for="m58">58</label>
+				<input name="m59" id="m59" type="checkbox" value="59">
+				<label for="m59">59</label>
+		    </fieldset>
+		    
+		    <fieldset data-role="controlgroup" data-type="horizontal">
+			    <input type="button" value="Generate CRON Expression" onclick="generatecronexp();"/>
+		    </fieldset>
+		    <br>
+		    </div>
+
+			<h4>Selected Expression:</h4>
+	    	<input type="text" id="cronexp">
+	    	<h4>Selected Expression Description:</h4>
+	    	<input type="text" id="cronexpsummary" />
+	    	
+	    	<br>
+	    	<button type="button" onClick="window.location.reload()">Reset</button>
+	    	
+	    	</div>
+	</body>
+	<footer class="my-footer">
+		© <span id="year"></span> Thalupulamma Channa · Built with ♥ · <span style="color:var(--muted)">Made for humans</span>
+    </footer>
+</html>
